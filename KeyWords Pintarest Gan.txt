@@ -1,0 +1,50 @@
+import requests
+
+def get_visual_annotations(pinid: str) -> list:
+    url = "https://www.pinterest.com//graphql/"
+
+    headers = {
+        "accept": "application/json",
+        "content-type": "application/json",
+        "origin": "https://www.pinterest.com/",
+        "referer": "https://www.pinterest.com/",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+        "x-csrftoken": "65e8204b2e2370a410c6a2a5f8ebc46b",
+        "x-pinterest-appstate": "active",
+        "x-pinterest-graphql-name": "CloseupDetailQuery",
+        "x-requested-with": "XMLHttpRequest"
+    }
+
+    cookies = {
+        "csrftoken": "65e8204b2e2370a410c6a2a5f8ebc46b",
+        "_pinterest_sess": "TWc9PSZGVWVTcD...",  # replace with full cookie string
+        "_auth": "0",
+        "_routing_id": "9c9fbbd6-c485-4822-9819-af87f7f918b7"
+    }
+
+    payload = {
+        "queryHash": "ed5d3c4dd9d09ef710a7c62a1b8d4438def6213114cbf71e3b7434a0f699b56f",
+        "variables": {
+            "pinId": pin_id,
+            "isAuth": False,
+            "isDesktop": True,
+            "isUnauth": True
+        }
+    }
+
+    response = requests.post(url, headers=headers, cookies=cookies, json=payload)
+
+    if response.status_code == 200:
+        try:
+            data = response.json()
+            return data["data"]["v3GetPinQuery"]["data"]["pinJoin"]["visualAnnotation"]
+        except KeyError:
+            return []
+    else:
+        print("Error:", response.status_code, response.text)
+        return []
+
+Example usage:
+pin_id = "56365432833953883"
+annotations = get_visual_annotations(pin_id)
+print(annotations)
